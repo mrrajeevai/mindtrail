@@ -30,6 +30,15 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(10px);
     }
+    .logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
     h1 {
       font-size: 24px;
       margin-bottom: 8px;
@@ -79,6 +88,7 @@
 <body>
 
   <div class="container">
+    <img src="logo.png" alt="Mind Trail Logo" class="logo">
     <h1>Mind Trail</h1>
     <p class="subtitle">Tap below to open directly in the app</p>
 
@@ -93,6 +103,9 @@
     <p class="note">Opens directly in your default app</p>
   </div>
 
+  <script data-goatcounter="https://mindtrail69.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
   <script>
     var ytHandle = "mindtrail69";
     var fbPage = "profile.php?id=61596327814599";
@@ -101,35 +114,51 @@
     var isAndroid = /android/i.test(userAgent);
     var isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
 
-    function openYouTube() {
-      var channelPath = "www.youtube.com/@" + ytHandle;
-      var webUrl = "https://" + channelPath;
-
-      if (isAndroid) {
-        window.location.href = "intent://" + channelPath + "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
-      } else if (isIOS) {
-        window.location.href = "youtube://" + channelPath;
-        setTimeout(function () {
-          window.location.href = webUrl;
-        }, 1200);
-      } else {
-        window.location.href = webUrl;
+    function trackClick(eventName, eventTitle) {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({
+          path: eventName,
+          title: eventTitle,
+          event: true
+        });
       }
     }
 
+    function openYouTube() {
+      trackClick("click-youtube", "YouTube Button Click");
+      var channelPath = "www.youtube.com/@" + ytHandle;
+      var webUrl = "https://" + channelPath;
+
+      setTimeout(function () {
+        if (isAndroid) {
+          window.location.href = "intent://" + channelPath + "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
+        } else if (isIOS) {
+          window.location.href = "youtube://" + channelPath;
+          setTimeout(function () {
+            window.location.href = webUrl;
+          }, 1200);
+        } else {
+          window.location.href = webUrl;
+        }
+      }, 150);
+    }
+
     function openFacebook() {
+      trackClick("click-facebook", "Facebook Button Click");
       var webUrl = "https://www.facebook.com/" + fbPage;
 
-      if (isAndroid) {
-        window.location.href = "intent://www.facebook.com/" + fbPage + "#Intent;package=com.facebook.katana;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
-      } else if (isIOS) {
-        window.location.href = "fb://facewebmodal/f?href=" + encodeURIComponent(webUrl);
-        setTimeout(function () {
+      setTimeout(function () {
+        if (isAndroid) {
+          window.location.href = "intent://www.facebook.com/" + fbPage + "#Intent;package=com.facebook.katana;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
+        } else if (isIOS) {
+          window.location.href = "fb://facewebmodal/f?href=" + encodeURIComponent(webUrl);
+          setTimeout(function () {
+            window.location.href = webUrl;
+          }, 1200);
+        } else {
           window.location.href = webUrl;
-        }, 1200);
-      } else {
-        window.location.href = webUrl;
-      }
+        }
+      }, 150);
     }
   </script>
 
