@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mind Trail — Official Links</title>
+  <meta name="description" content="Mind Trail ke official YouTube channel aur Facebook page ke links.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mrrajeevai.github.io/mindtrail/">
+  <meta property="og:title" content="Mind Trail — Official Links">
+  <meta property="og:description" content="Mind Trail ke official YouTube channel aur Facebook page ke links.">
+  <meta property="og:image" content="https://mrrajeevai.github.io/mindtrail/og-image.jpg">
+  <meta property="og:image:width" content="1080">
+  <meta property="og:image:height" content="1080">
+  <meta name="twitter:card" content="summary">
   <style>
     * {
       box-sizing: border-box;
@@ -92,13 +103,13 @@
     <h1>Mind Trail</h1>
     <p class="subtitle">Tap below to open directly in the app</p>
 
-    <button class="btn btn-yt" onclick="openYouTube()">
+    <a class="btn btn-yt" href="https://www.youtube.com/@mindtrail69" onclick="openYouTube(event)">
       ▶ Open YouTube Channel
-    </button>
+    </a>
 
-    <button class="btn btn-fb" onclick="openFacebook()">
+    <a class="btn btn-fb" href="https://www.facebook.com/profile.php?id=61596327814599" onclick="openFacebook(event)">
       f Open Facebook Page
-    </button>
+    </a>
 
     <p class="note">Opens directly in your default app</p>
   </div>
@@ -107,12 +118,12 @@
           async src="//gc.zgo.at/count.js"></script>
 
   <script>
-    var ytHandle = "mindtrail69";
-    var fbPage = "profile.php?id=61596327814599";
-
-    var userAgent = navigator.userAgent || navigator.vendor || window.opera;
+    // Links apne aap https URL kholte hain. JavaScript sirf wahan beech mein
+    // aata hai jahan app kholne ke liye alag tarika chahiye.
+    var userAgent = navigator.userAgent || "";
     var isAndroid = /android/i.test(userAgent);
-    var isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+    var isIOS = /iPad|iPhone|iPod/.test(userAgent);
+    var isInAppBrowser = /Instagram|FBAN|FBAV|FB_IOS|Line\/|Snapchat/i.test(userAgent);
 
     function trackClick(eventName, eventTitle) {
       if (window.goatcounter && typeof window.goatcounter.count === "function") {
@@ -124,41 +135,62 @@
       }
     }
 
-    function openYouTube() {
-      trackClick("click-youtube", "YouTube Button Click");
-      var channelPath = "www.youtube.com/@" + ytHandle;
-      var webUrl = "https://" + channelPath;
-
+    function openAndroidApp(webUrl, packageName) {
+      var intentUrl = "intent://" + webUrl.replace("https://", "") +
+        "#Intent;package=" + packageName + ";scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(webUrl) + ";end;";
       setTimeout(function () {
-        if (isAndroid) {
-          window.location.href = "intent://" + channelPath + "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
-        } else if (isIOS) {
-          window.location.href = "youtube://" + channelPath;
-          setTimeout(function () {
-            window.location.href = webUrl;
-          }, 1200);
-        } else {
-          window.location.href = webUrl;
-        }
+        window.location.href = intentUrl;
       }, 150);
     }
 
-    function openFacebook() {
-      trackClick("click-facebook", "Facebook Button Click");
-      var webUrl = "https://www.facebook.com/" + fbPage;
+    // App khul jaye (page hidden ho jaye) to web wala fallback cancel.
+    function openSchemeWithFallback(appUrl, webUrl) {
+      var timer = setTimeout(function () {
+        cleanup();
+        window.location.href = webUrl;
+      }, 1500);
 
-      setTimeout(function () {
-        if (isAndroid) {
-          window.location.href = "intent://www.facebook.com/" + fbPage + "#Intent;package=com.facebook.katana;scheme=https;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end;";
-        } else if (isIOS) {
-          window.location.href = "fb://facewebmodal/f?href=" + encodeURIComponent(webUrl);
-          setTimeout(function () {
-            window.location.href = webUrl;
-          }, 1200);
-        } else {
-          window.location.href = webUrl;
-        }
-      }, 150);
+      function cancel() {
+        if (document.hidden === false) return;
+        clearTimeout(timer);
+        cleanup();
+      }
+      function cleanup() {
+        document.removeEventListener("visibilitychange", cancel);
+        window.removeEventListener("pagehide", onPageHide);
+      }
+      function onPageHide() {
+        clearTimeout(timer);
+        cleanup();
+      }
+
+      document.addEventListener("visibilitychange", cancel);
+      window.addEventListener("pagehide", onPageHide);
+      window.location.href = appUrl;
+    }
+
+    function openYouTube(event) {
+      trackClick("click-youtube", "YouTube Button Click");
+      var webUrl = event.currentTarget.href;
+
+      if (isAndroid) {
+        event.preventDefault();
+        openAndroidApp(webUrl, "com.google.android.youtube");
+      } else if (isIOS && isInAppBrowser) {
+        event.preventDefault();
+        openSchemeWithFallback(webUrl.replace("https://", "youtube://"), webUrl);
+      }
+      // Safari aur desktop: normal link (iPhone par app install ho to wahi khulti hai)
+    }
+
+    function openFacebook(event) {
+      trackClick("click-facebook", "Facebook Button Click");
+
+      if (isAndroid) {
+        event.preventDefault();
+        openAndroidApp(event.currentTarget.href, "com.facebook.katana");
+      }
     }
   </script>
 
